@@ -1,39 +1,60 @@
-//! Package Template for Laravel Rust.
+//! Trading performance analytics for Laravel Rust: P&L, returns, streaks, drawdown, Sharpe and
+//! Sortino over a list of trades, exact to the last digit (the Rust twin of
+//! `trading-analytics-for-laravel`).
 //!
-//! The public API comes in three layers that run the same code:
+//! Every figure is an exact decimal on bcmath's rules, so a report matches the PHP package's
+//! byte for byte. The public API comes in three layers that run the same code:
 //!
-//! - [`package_template()`]: the facade stand-in, resolving the [`PackageTemplateApi`] contract
-//!   from the container (a test can swap in [`PackageTemplateFake`]);
-//! - [`PackageTemplateManager`]: the contract's implementation, for dependency injection;
-//! - [`actions`]: the use cases themselves.
+//! - [`trading_analytics()`]: the facade stand-in, resolving the [`TradingAnalyticsApi`] contract
+//!   from the container;
+//! - [`TradingAnalyticsManager`]: the contract's implementation, for dependency injection;
+//! - [`Analytics`] and [`actions`]: the engine and the use case themselves, usable without an
+//!   application.
 //!
-//! Register [`PackageTemplateServiceProvider`] in your application:
+//! Register [`TradingAnalyticsServiceProvider`] in your application:
 //!
 //! ```ignore
 //! Application::configure().with_providers(|providers| {
-//!     providers.add(package_template_for_rust_laravel::PackageTemplateServiceProvider);
+//!     providers.add(trading_analytics_for_rust_laravel::TradingAnalyticsServiceProvider);
 //! });
 //! ```
 
 use laravel::container::Inject;
 
 pub mod actions;
+mod analytics;
+mod bcmath;
+mod calculators;
 mod config;
 mod contract;
-mod fake;
+mod enums;
+mod error;
+#[cfg(test)]
+mod golden_tests;
 mod manager;
+mod metric;
+pub mod numeric;
+mod php;
 mod provider;
+mod report;
+pub mod results;
+mod time;
+mod trade;
 
-pub use config::PackageTemplateConfig;
-pub use contract::PackageTemplateApi;
-pub use fake::PackageTemplateFake;
-pub use manager::PackageTemplateManager;
-pub use provider::PackageTemplateServiceProvider;
+pub use analytics::{AfterStep, Analytics, Run, TradeStep};
+pub use config::TradingAnalyticsConfig;
+pub use contract::TradingAnalyticsApi;
+pub use enums::{Direction, Period};
+pub use error::{Result, TradingAnalyticsError};
+pub use manager::TradingAnalyticsManager;
+pub use metric::Metric;
+pub use numeric::{Numeric, NumericValue};
+pub use provider::TradingAnalyticsServiceProvider;
+pub use report::Report;
+pub use time::TimeInput;
+pub use trade::{DirectionInput, IntoTrade, NewTrade, Trade};
 
-/// The translation namespace: `package-template::messages.greeting`.
-pub const NAMESPACE: &str = "package-template";
-
-/// The package's API, as registered in the container: the manager, or a fake in tests.
-pub async fn package_template() -> laravel::Result<Inject<dyn PackageTemplateApi>> {
-    laravel::resolve::<dyn PackageTemplateApi>().await
+/// The package's API, as registered in the container.
+pub async fn trading_analytics() -> laravel::Result<Inject<dyn TradingAnalyticsApi>> {
+    laravel::resolve::<dyn TradingAnalyticsApi>().await
 }

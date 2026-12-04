@@ -1,6 +1,5 @@
-//! The package's use cases. The manager calls them; call them directly when you need one
-//! without the container.
+//! The package's use cases.
 
-mod greet;
+mod calculate_analytics;
 
-pub use greet::Greet;
+pub use calculate_analytics::CalculateAnalytics;
