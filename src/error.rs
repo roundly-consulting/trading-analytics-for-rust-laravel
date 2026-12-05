@@ -122,6 +122,15 @@ pub enum TradingAnalyticsError {
         value: String,
     },
 
+    /// A win-rate period other than `daily`, `weekly` or `monthly` (PHP's `Period::from` throws a
+    /// `ValueError`).
+    #[error("'{value}' is not a valid win-rate period; expected one of: daily, weekly, monthly.")]
+    #[status(422)]
+    InvalidPeriod {
+        /// The refused period.
+        value: String,
+    },
+
     /// A time text the package can't read (PHP throws Carbon's `InvalidFormatException`).
     #[error("Could not parse '{value}' as a date and time.")]
     #[status(422)]

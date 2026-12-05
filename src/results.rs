@@ -113,21 +113,27 @@ impl NumericByCurrency {
         }
     }
 
-    pub(crate) fn for_pair(&mut self, pair: &str) -> &mut NumericValue {
+    /// The figure for one pair (`BASE/QUOTE`), added at zero when no trade fed it yet (PHP's
+    /// `forPair()`).
+    pub fn for_pair(&mut self, pair: &str) -> &mut NumericValue {
         let scale = self.scale;
         self.per_pair
             .entry(pair.to_owned())
             .or_insert_with(|| NumericValue::zero_at(scale))
     }
 
-    pub(crate) fn for_base_currency(&mut self, currency: &str) -> &mut NumericValue {
+    /// The figure for one base currency, added at zero when no trade fed it yet (PHP's
+    /// `forBaseCurrency()`).
+    pub fn for_base_currency(&mut self, currency: &str) -> &mut NumericValue {
         let scale = self.scale;
         self.per_base_currency
             .entry(currency.to_owned())
             .or_insert_with(|| NumericValue::zero_at(scale))
     }
 
-    pub(crate) fn for_quote_currency(&mut self, currency: &str) -> &mut NumericValue {
+    /// The figure for one quote currency, added at zero when no trade fed it yet (PHP's
+    /// `forQuoteCurrency()`).
+    pub fn for_quote_currency(&mut self, currency: &str) -> &mut NumericValue {
         let scale = self.scale;
         self.per_quote_currency
             .entry(currency.to_owned())
@@ -232,6 +238,33 @@ impl NumericDirectionalAggregatesByCurrency {
         }
     }
 
+    /// The aggregates for one pair (`BASE/QUOTE`), added empty when no trade fed it yet (PHP's
+    /// `forPair()`).
+    pub fn for_pair(&mut self, pair: &str) -> &mut NumericDirectionalAggregates {
+        let scale = self.scale;
+        self.per_pair
+            .entry(pair.to_owned())
+            .or_insert_with(|| NumericDirectionalAggregates::new(scale))
+    }
+
+    /// The aggregates for one base currency, added empty when no trade fed it yet (PHP's
+    /// `forBaseCurrency()`).
+    pub fn for_base_currency(&mut self, currency: &str) -> &mut NumericDirectionalAggregates {
+        let scale = self.scale;
+        self.per_base_currency
+            .entry(currency.to_owned())
+            .or_insert_with(|| NumericDirectionalAggregates::new(scale))
+    }
+
+    /// The aggregates for one quote currency, added empty when no trade fed it yet (PHP's
+    /// `forQuoteCurrency()`).
+    pub fn for_quote_currency(&mut self, currency: &str) -> &mut NumericDirectionalAggregates {
+        let scale = self.scale;
+        self.per_quote_currency
+            .entry(currency.to_owned())
+            .or_insert_with(|| NumericDirectionalAggregates::new(scale))
+    }
+
     /// The four aggregates a trade feeds: overall, its pair, its base and its quote currency.
     pub(crate) fn scopes(&mut self, pair: &str, base: &str, quote: &str) -> [&mut NumericDirectionalAggregates; 4] {
         let scale = self.scale;
@@ -299,21 +332,27 @@ impl NumericDirectionalByCurrency {
         }
     }
 
-    pub(crate) fn for_pair(&mut self, pair: &str) -> &mut NumericByDirections {
+    /// The figure for one pair (`BASE/QUOTE`), added at zero when no trade fed it yet (PHP's
+    /// `forPair()`).
+    pub fn for_pair(&mut self, pair: &str) -> &mut NumericByDirections {
         let scale = self.scale;
         self.per_pair
             .entry(pair.to_owned())
             .or_insert_with(|| NumericByDirections::new(scale))
     }
 
-    pub(crate) fn for_base_currency(&mut self, currency: &str) -> &mut NumericByDirections {
+    /// The figure for one base currency, added at zero when no trade fed it yet (PHP's
+    /// `forBaseCurrency()`).
+    pub fn for_base_currency(&mut self, currency: &str) -> &mut NumericByDirections {
         let scale = self.scale;
         self.per_base_currency
             .entry(currency.to_owned())
             .or_insert_with(|| NumericByDirections::new(scale))
     }
 
-    pub(crate) fn for_quote_currency(&mut self, currency: &str) -> &mut NumericByDirections {
+    /// The figure for one quote currency, added at zero when no trade fed it yet (PHP's
+    /// `forQuoteCurrency()`).
+    pub fn for_quote_currency(&mut self, currency: &str) -> &mut NumericByDirections {
         let scale = self.scale;
         self.per_quote_currency
             .entry(currency.to_owned())

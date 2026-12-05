@@ -391,10 +391,10 @@ impl Trade {
         if !as_percentage {
             return roi;
         }
-        let mut percentage = roi;
-        // ×100 can't outgrow the bound: the ROI's digits come from validated amounts.
-        let hundred = NumericValue::int(100, 0);
-        let _ = percentage.mul_mut(&hundred);
+        // ×100 moves the point two places, exactly as `bcmul` does at the ROI's scale. It runs
+        // outside the product bound: the ROI itself already passed it, and two more digits
+        // must never drop the ×100.
+        let mut percentage = NumericValue::from_dec(roi.value.mul(&Dec::from_i64(100), roi.scale()));
         percentage.round_mut(2);
         percentage
     }

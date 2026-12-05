@@ -150,3 +150,22 @@ fn outside_an_application_the_defaults_apply() {
     assert_eq!(config.win_rate_period().unwrap(), Period::Daily);
     assert_eq!(config.time_zone(), laravel::time::tz::TimeZone::UTC);
 }
+
+#[laravel::test(app = create)]
+async fn a_stream_can_compute_only_some_metrics(app: Application) -> laravel::Result<()> {
+    let _ = &app;
+    let trade = NewTrade::new("BTC", "USD", "100", "110", "1", Direction::Buy, "2026-01-01 00:00:00")
+        .close_time("2026-01-01 01:00:00")
+        .build();
+    let report = trading_analytics()
+        .await?
+        .calculate_only_stream(Box::pin(laravel::stream::iter(vec![trade])), &[Metric::ProfitFactor])
+        .await?;
+    assert!(report.profit_factor.is_some());
+    assert!(
+        report.realized_profit_and_loss.is_some(),
+        "a dependency of the profit factor"
+    );
+    assert!(report.streaks.is_none());
+    Ok(())
+}

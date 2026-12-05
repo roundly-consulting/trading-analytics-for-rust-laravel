@@ -78,7 +78,11 @@ impl TradingAnalyticsConfig {
     pub fn win_rate_period(&self) -> Result<Period> {
         match self.win_rate_period.as_deref().filter(|raw| !raw.trim().is_empty()) {
             None => Ok(Period::Daily),
-            Some(raw) => raw.parse(),
+            Some(raw) => raw.parse().map_err(|_| {
+                invalid(format!(
+                    "Configuration value [trading-analytics.win_rate_period] must be one of [daily, weekly, monthly], [{raw}] given."
+                ))
+            }),
         }
     }
 

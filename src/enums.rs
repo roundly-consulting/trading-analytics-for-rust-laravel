@@ -118,9 +118,9 @@ impl FromStr for Period {
             "daily" => Ok(Self::Daily),
             "weekly" => Ok(Self::Weekly),
             "monthly" => Ok(Self::Monthly),
-            _ => Err(TradingAnalyticsError::InvalidConfiguration(format!(
-                "Configuration value [trading-analytics.win_rate_period] must be one of [daily, weekly, monthly], [{value}] given."
-            ))),
+            _ => Err(TradingAnalyticsError::InvalidPeriod {
+                value: value.to_owned(),
+            }),
         }
     }
 }

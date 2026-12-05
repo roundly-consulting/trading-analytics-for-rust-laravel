@@ -37,6 +37,14 @@ pub trait TradingAnalyticsApi: Send + Sync {
     /// As [`Analytics::calculate_stream`].
     async fn calculate_stream(&self, trades: BoxStream<'_, Result<Trade>>) -> Result<Report>;
 
+    /// Only `metrics` (and the metrics they are computed from) over a stream of trades, with the
+    /// configured settings; trades must arrive in the order they closed.
+    ///
+    /// # Errors
+    ///
+    /// As [`Analytics::calculate_stream`].
+    async fn calculate_only_stream(&self, trades: BoxStream<'_, Result<Trade>>, metrics: &[Metric]) -> Result<Report>;
+
     /// Every metric a run can compute, in run order.
     fn metrics(&self) -> &'static [Metric] {
         &Metric::ALL

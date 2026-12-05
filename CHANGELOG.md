@@ -17,3 +17,13 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
   `IntoTrade` for host rows and models.
 - `TRADING_ANALYTICS_SCALE`, `TRADING_ANALYTICS_WIN_RATE_PERIOD` and `TRADING_ANALYTICS_TIMEZONE`,
   checked at boot.
+- `calculate_only_stream` on the API; public `for_pair` / `for_base_currency` /
+  `for_quote_currency` readers on the by-currency results; `Helpers` and `async_trait`
+  re-exported; `TradingAnalyticsError::InvalidPeriod` for a period that doesn't parse.
+
+### Fixed
+
+- A ROI percentage past 10,000 integer digits is ×100 again, not the plain ROI.
+- The risk-reward ratio reads 0 instead of failing the run when every loss is below one unit
+  of the scale (as in PHP).
+- Zone-less time text in a daylight-saving fold takes PHP's offset (the later one east of UTC).

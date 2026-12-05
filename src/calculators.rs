@@ -742,6 +742,11 @@ fn risk_reward_ratio(report: &mut Report) -> Result<()> {
     let mut profit = profits.clone_with_scale(WORK_SCALE);
     let mut loss = losses.clone_with_scale(WORK_SCALE);
     loss.abs_mut();
+    // Losses each below one unit of the run scale total zero there: no ratio, as the profit
+    // factor reads it, instead of a division by zero failing the whole run (PHP does the same).
+    if loss.is_zero() {
+        return Ok(());
+    }
     profit.mul_mut(&count(result.losing_trades))?;
     loss.mul_mut(&count(result.winning_trades))?;
     profit.div_mut(&loss)?;

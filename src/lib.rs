@@ -45,10 +45,15 @@ pub use analytics::{AfterStep, Analytics, Run, TradeStep};
 pub use config::TradingAnalyticsConfig;
 pub use contract::TradingAnalyticsApi;
 pub use enums::{Direction, Period};
+/// The enum helpers trait (`Direction::values()`, `Period::cases()` …), re-exported so hosts need no
+/// extra dependency to call them.
+pub use enums_for_rust_laravel::Helpers;
 pub use error::{Result, TradingAnalyticsError};
 pub use manager::TradingAnalyticsManager;
 pub use metric::Metric;
 pub use numeric::{Numeric, NumericValue};
+/// The attribute a host's own [`TradingAnalyticsApi`] implementation needs.
+pub use package_toolkit_for_rust_laravel::async_trait;
 pub use provider::TradingAnalyticsServiceProvider;
 pub use report::Report;
 pub use time::TimeInput;

@@ -373,7 +373,7 @@ impl NumericValue {
     ///
     /// [`TradingAnalyticsError::FractionalExponent`] for a fractional exponent,
     /// [`TradingAnalyticsError::DivisionByZero`] for a negative power of zero,
-    /// [`TradingAnalyticsError::OutOfRange`] for a power past [`MAX_INTEGER_DIGITS`] or with
+    /// [`TradingAnalyticsError::ResultTooLarge`] for a power past [`MAX_INTEGER_DIGITS`] or with
     /// more than 100,000 exact digits.
     pub fn pow(&self, exponent: impl Into<Numeric>) -> Result<Self> {
         let exponent = exponent.into();

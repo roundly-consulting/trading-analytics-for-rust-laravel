@@ -29,4 +29,9 @@ impl TradingAnalyticsApi for TradingAnalyticsManager {
             .execute_stream(self.analytics()?, trades)
             .await
     }
+
+    async fn calculate_only_stream(&self, trades: BoxStream<'_, Result<Trade>>, metrics: &[Metric]) -> Result<Report> {
+        let analytics = self.analytics()?.only(metrics.iter().copied());
+        CalculateAnalytics::new().execute_stream(analytics, trades).await
+    }
 }

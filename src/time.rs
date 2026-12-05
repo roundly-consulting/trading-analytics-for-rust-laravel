@@ -1,7 +1,7 @@
 //! Trade times: a zoned or UTC moment, or text read the way the package documents.
 
 use laravel::time::civil::DateTime;
-use laravel::time::tz::{Offset, TimeZone};
+use laravel::time::tz::{AmbiguousOffset, Offset, TimeZone};
 use laravel::time::{Timestamp, ZonedDateTime};
 
 use crate::error::{Result, TradingAnalyticsError};
@@ -217,7 +217,25 @@ fn parse_datetime(text: &str, timezone: &TimeZone) -> Option<ZonedDateTime> {
         Zone::Absent => timezone.clone(),
         Zone::Written(zone) => zone,
     };
-    datetime.to_zoned_datetime(zone).ok()
+    in_zone_as_php(datetime, zone)
+}
+
+/// `datetime` on `zone`'s clock, resolved as PHP (timelib) resolves it. In a gap both take the
+/// offset before it. In a fold PHP takes the offset in force at the instant whose UTC clock reads
+/// `datetime`: the later (standard) one in zones east of UTC, the earlier one west of it. jiff
+/// would always take the earlier one.
+fn in_zone_as_php(datetime: DateTime, zone: TimeZone) -> Option<ZonedDateTime> {
+    let ambiguous = zone.to_ambiguous_zoned_datetime(datetime);
+    let AmbiguousOffset::Fold { before, after } = ambiguous.offset() else {
+        return ambiguous.compatible().ok();
+    };
+    let read_as_utc = Offset::UTC.to_timestamp(datetime).ok()?;
+    let offset = if zone.to_offset(read_as_utc) == after {
+        after
+    } else {
+        before
+    };
+    Some(offset.to_timestamp(datetime).ok()?.to_zoned_datetime(zone))
 }
 
 /// The zone written after the time.
