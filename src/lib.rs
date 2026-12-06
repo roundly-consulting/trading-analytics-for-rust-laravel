@@ -60,6 +60,11 @@ pub use time::TimeInput;
 pub use trade::{DirectionInput, IntoTrade, NewTrade, Trade};
 
 /// The package's API, as registered in the container.
+///
+/// # Errors
+///
+/// [`NoApplication`](package_toolkit_for_rust_laravel::app::NoApplication) outside a running
+/// application, or when the provider isn't registered.
 pub async fn trading_analytics() -> laravel::Result<Inject<dyn TradingAnalyticsApi>> {
-    laravel::resolve::<dyn TradingAnalyticsApi>().await
+    package_toolkit_for_rust_laravel::app::resolve::<dyn TradingAnalyticsApi>().await
 }

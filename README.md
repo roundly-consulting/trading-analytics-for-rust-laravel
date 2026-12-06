@@ -37,6 +37,7 @@ cargo add trading-analytics-for-rust-laravel
 Register the provider, then hand your trades to the helper:
 
 ```rust
+use laravel::Application;
 use trading_analytics_for_rust_laravel::{Direction, NewTrade, TradingAnalyticsServiceProvider, trading_analytics};
 
 Application::configure().with_providers(|providers| {

@@ -23,6 +23,7 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
 
 ### Fixed
 
+- `trading_analytics()` returns an error outside a running application instead of panicking.
 - A ROI percentage past 10,000 integer digits is ×100 again, not the plain ROI.
 - The risk-reward ratio reads 0 instead of failing the run when every loss is below one unit
   of the scale (as in PHP).
