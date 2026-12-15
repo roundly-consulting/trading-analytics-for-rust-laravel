@@ -224,6 +224,7 @@ impl Analytics {
             settings,
             report,
             last_close: None,
+            failed: None,
             on_each_trade: self.on_each_trade,
             after_trades: self.after_trades,
         })
@@ -254,6 +255,8 @@ pub struct Run {
     report: Report,
     sequential: bool,
     last_close: Option<ZonedDateTime>,
+    /// A step's error: the report is half-updated after it, so the run refuses more work.
+    failed: Option<TradingAnalyticsError>,
     on_each_trade: Option<TradeHook>,
     after_trades: Option<AfterHook>,
 }
@@ -274,8 +277,13 @@ impl Run {
     ///
     /// # Errors
     ///
-    /// A trade that doesn't validate, one out of close order, or a step's error.
+    /// A trade that doesn't validate, one out of close order, or a step's error. Those first two
+    /// change no figure, so the run goes on; after a step's error the report is half-updated, and
+    /// every later `push` and [`Run::finish`] return that error.
     pub fn push(&mut self, trade: impl IntoTrade) -> Result<()> {
+        if let Some(error) = &self.failed {
+            return Err(error.clone());
+        }
         let trade = trade.into_trade(&self.settings.timezone)?;
         if self.sequential
             && let Some(close) = trade.close_time()
@@ -295,17 +303,22 @@ impl Run {
             settings,
             report,
             on_each_trade,
+            failed,
             ..
         } = self;
         for &metric in metrics.iter() {
-            match on_each_trade {
+            let stepped = match on_each_trade {
                 Some(hook) => hook(&mut TradeStep {
                     metric,
                     trade: &trade,
                     report,
                     settings,
-                })?,
-                None => calculators::per_trade(metric, report, &trade, settings)?,
+                }),
+                None => calculators::per_trade(metric, report, &trade, settings),
+            };
+            if let Err(error) = stepped {
+                *failed = Some(error.clone());
+                return Err(error);
             }
         }
         Ok(())
@@ -320,8 +333,11 @@ impl Run {
     ///
     /// # Errors
     ///
-    /// A step's error.
+    /// A step's error, or the one that stopped an earlier `push`.
     pub fn finish(mut self) -> Result<Report> {
+        if let Some(error) = self.failed {
+            return Err(error);
+        }
         for &metric in &self.metrics {
             match &mut self.after_trades {
                 Some(hook) => hook(&mut AfterStep {

@@ -31,3 +31,5 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
 - `into_framework` returns a host source's own error unchanged, so it keeps its status and type.
 - The max-drawdown percentage divides at the peak's own scale when finer than 20 decimals, so a
   peak below 1e-20 no longer fails the run with a division by zero (as in PHP since `f0631dc`).
+- A run whose metric step failed refuses later `push` and `finish` calls with that error instead of
+  reporting half-updated figures.
