@@ -34,3 +34,5 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
 - A run whose metric step failed refuses later `push` and `finish` calls with that error instead of
   reporting half-updated figures.
 - `Analytics::configured` refuses an unknown `TRADING_ANALYTICS_TIMEZONE` instead of using UTC.
+- `NumericValue::pow` computes ±1 to any power and a negative power that truncates to zero
+  (`2^-200000`) instead of refusing them as too large.

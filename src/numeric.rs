@@ -7,7 +7,7 @@ use num_bigint::BigInt;
 use serde::{Serialize, Serializer};
 use serde_json::{Value, json};
 
-use crate::bcmath::Dec;
+use crate::bcmath::{Dec, pow10};
 use crate::error::{Result, TradingAnalyticsError};
 use crate::php;
 
@@ -388,13 +388,26 @@ impl NumericValue {
             what: format!("the power ^{whole} needs more than 100000 digits"),
         };
         let magnitude = u64::try_from(whole.magnitude()).map_err(|_| too_large())?;
+        let negative = whole.sign() == num_bigint::Sign::Minus;
+        let base = self.value.normalized();
+        // ±1 to any power is ±1: no digits to bound.
+        if base.scale == 0 && *base.int.magnitude() == num_bigint::BigUint::from(1u8) {
+            let sign = if base.int.sign() == num_bigint::Sign::Minus && magnitude % 2 == 1 {
+                -1
+            } else {
+                1
+            };
+            return Ok(self.changed_to(Dec::from_i64(sign).at(self.scale())));
+        }
+        // A negative power of |base| ≥ 2 shrinks toward zero: once |base|^n passes
+        // 10^(scale + 1) the result truncates to zero at the scale, whatever the digit count.
+        if negative && tiny_beyond_scale(&base, magnitude, self.scale()) {
+            return Ok(self.changed_to(Dec::zero().at(self.scale())));
+        }
         if !self.value.is_zero() && self.value.normalized().digit_count().saturating_mul(magnitude) > 100_000 {
             return Err(too_large());
         }
-        let negative = whole.sign() == num_bigint::Sign::Minus;
-        let power = self
-            .value
-            .normalized()
+        let power = base
             .pow(magnitude, negative, self.scale())
             .ok_or(TradingAnalyticsError::DivisionByZero)?;
         Ok(self.changed_to(bounded(power)?))
@@ -668,6 +681,21 @@ impl NumericValue {
 }
 
 /// A result whose integer part stays within [`MAX_INTEGER_DIGITS`].
+/// Whether `1 / |base|^exponent` is below `10^-(scale + 1)`, judged from a lower bound of
+/// `log10 |base|` (in 1/100000ths): the integer part's digits less one, or log10 2 for 2–9.
+fn tiny_beyond_scale(base: &Dec, exponent: u64, scale: u32) -> bool {
+    let integer = base.int.magnitude() / pow10(base.scale).magnitude();
+    let digits = u64::try_from(integer.to_string().len()).unwrap_or(u64::MAX);
+    let log_lower = if digits >= 2 {
+        (digits - 1).saturating_mul(100_000)
+    } else if integer >= num_bigint::BigUint::from(2u8) {
+        30_102
+    } else {
+        return false;
+    };
+    log_lower.saturating_mul(exponent) >= (u64::from(scale) + 1).saturating_mul(100_000)
+}
+
 fn bounded(value: Dec) -> Result<Dec> {
     if value.digit_count().saturating_sub(u64::from(value.scale)) > MAX_INTEGER_DIGITS + 1 {
         return Err(TradingAnalyticsError::ResultTooLarge {
