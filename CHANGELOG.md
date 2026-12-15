@@ -28,3 +28,4 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
 - The risk-reward ratio reads 0 instead of failing the run when every loss is below one unit
   of the scale (as in PHP).
 - Zone-less time text in a daylight-saving fold takes PHP's offset (the later one east of UTC).
+- `into_framework` returns a host source's own error unchanged, so it keeps its status and type.

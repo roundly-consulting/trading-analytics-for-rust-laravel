@@ -182,9 +182,13 @@ impl TradingAnalyticsError {
         error.downcast_ref::<Self>().cloned().unwrap_or(Self::Framework(error))
     }
 
-    /// The error as a framework error, for `?` in a handler, job or `boot`.
+    /// The error as a framework error, for `?` in a handler, job or `boot`. A host source's
+    /// own error comes back unwrapped, with its status and type.
     pub fn into_framework(self) -> laravel::Error {
-        laravel::Error::from(self)
+        match self {
+            Self::Framework(error) => error,
+            other => laravel::Error::from(other),
+        }
     }
 }
 
