@@ -36,3 +36,4 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
 - `Analytics::configured` refuses an unknown `TRADING_ANALYTICS_TIMEZONE` instead of using UTC.
 - `NumericValue::pow` computes ±1 to any power and a negative power that truncates to zero
   (`2^-200000`) instead of refusing them as too large.
+- `Trade::roi` caps its scale at 1000 instead of overflowing on a huge one.

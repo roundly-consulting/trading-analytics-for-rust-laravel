@@ -381,7 +381,8 @@ impl Trade {
     /// trade's amount scale); as a percentage it is ×100 and rounded to 2 decimals.
     pub fn roi(&self, net: bool, as_percentage: bool, scale: Option<u32>) -> NumericValue {
         let amount_scale = self.amount_scale();
-        let scale = scale.unwrap_or(0).max(amount_scale);
+        // At most `MAX_SCALE` decimals, as everywhere else: a larger scale overflowed.
+        let scale = scale.unwrap_or(0).min(MAX_SCALE).max(amount_scale);
         let entry = self.open_price.value.mul(&self.size.value, 2 * amount_scale);
         let roi = self
             .profit_and_loss(net)
