@@ -766,7 +766,11 @@ fn max_drawdown(result: &mut MaxDrawdown, trade: &Trade) -> Result<()> {
         result.value.set(&drawdown);
         // Full precision until the result.
         if result.peak.is_positive_non_zero() {
-            let mut percentage = drawdown.clone_with_scale(WORK_SCALE).div_new(&result.peak)?;
+            // At the peak's own scale when finer: a peak below 1e-20 read as zero at the work
+            // scale and failed the run with a division by zero.
+            let mut percentage = drawdown
+                .clone_with_scale(WORK_SCALE.max(result.peak.scale()))
+                .div_new(&result.peak)?;
             percentage.mul_mut(&NumericValue::int(100, 0))?;
             result.percentage.set(&percentage);
         }

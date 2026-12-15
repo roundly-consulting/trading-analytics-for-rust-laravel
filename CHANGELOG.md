@@ -29,3 +29,5 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
   of the scale (as in PHP).
 - Zone-less time text in a daylight-saving fold takes PHP's offset (the later one east of UTC).
 - `into_framework` returns a host source's own error unchanged, so it keeps its status and type.
+- The max-drawdown percentage divides at the peak's own scale when finer than 20 decimals, so a
+  peak below 1e-20 no longer fails the run with a division by zero (as in PHP since `f0631dc`).
