@@ -87,6 +87,7 @@ impl Analytics {
     ///
     /// [`TradingAnalyticsError::InvalidConfiguration`] for a setting that doesn't read.
     pub fn configured(config: &TradingAnalyticsConfig) -> Result<Self> {
+        config.validate()?;
         Ok(Self::new()
             .scale(config.scale()?)
             .win_rate_period(config.win_rate_period()?)

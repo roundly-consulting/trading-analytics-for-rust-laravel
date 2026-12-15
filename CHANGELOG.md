@@ -33,3 +33,4 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
   peak below 1e-20 no longer fails the run with a division by zero (as in PHP since `f0631dc`).
 - A run whose metric step failed refuses later `push` and `finish` calls with that error instead of
   reporting half-updated figures.
+- `Analytics::configured` refuses an unknown `TRADING_ANALYTICS_TIMEZONE` instead of using UTC.
