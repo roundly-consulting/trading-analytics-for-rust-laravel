@@ -15,7 +15,7 @@ categories = ["web-programming", "finance", "mathematics"]
 include = ["src/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
 
 [dependencies]
-laravel-rust = { version = "0.2", default-features = false }
+laravel-rust = { version = "0.3", default-features = false }
 package-toolkit-for-rust-laravel = { version = "0.1", path = "../package-toolkit-for-rust-laravel" }
 enums-for-rust-laravel = { version = "0.1", path = "../enums-for-rust-laravel" }
 indexmap = "2"
@@ -27,7 +27,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 thiserror = "2"
 
 [dev-dependencies]
-laravel-rust = { version = "0.2", default-features = false }
+laravel-rust = { version = "0.3", default-features = false }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 testing-for-rust-laravel = { version = "0.1", path = "../testing-for-rust-laravel" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

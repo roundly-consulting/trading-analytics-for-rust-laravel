@@ -26,7 +26,7 @@ decimal, identical to the last digit to what the PHP package computes.
 
 ## Installation
 
-Requires Rust 1.99 and Laravel Rust 0.2.
+Requires Rust 1.99 and Laravel Rust 0.3.
 
 ```bash
 cargo add trading-analytics-for-rust-laravel

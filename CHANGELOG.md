@@ -6,6 +6,10 @@ All notable changes to `trading-analytics-for-rust-laravel` are documented in th
 
 ## Unreleased
 
+### Changed
+
+- Builds on Laravel Rust 0.3 (`laravel-rust = "0.3"`).
+
 ### Added
 
 - The twenty metrics of `trading-analytics-for-laravel` 2.0: counts, wins, volume, value,
